@@ -21,6 +21,7 @@ pub mod configuration;
 pub mod events;
 mod proxy;
 pub mod statistics;
+pub mod web_api;
 
 #[derive(Debug, Clone)]
 pub struct PrivaxyServer {
@@ -34,7 +35,11 @@ pub struct PrivaxyServer {
     pub requests_broadcast_sender: broadcast::Sender<Event>,
 }
 
-pub async fn start_privaxy() -> PrivaxyServer {
+pub struct PrivaxyServers {
+    pub proxy: PrivaxyServer,
+}
+
+pub async fn start_privaxy() -> PrivaxyServers {
     let ip = [127, 0, 0, 1];
 
     // We use reqwest instead of hyper's client to perform most of the proxying as it's more convenient
@@ -176,7 +181,7 @@ pub async fn start_privaxy() -> PrivaxyServer {
 
     log::info!("Proxy available at http://{}", proxy_server_addr);
 
-    PrivaxyServer {
+    let server_struct = PrivaxyServer {
         ca_certificate_pem,
         configuration_updater_sender: configuration_updater_tx,
         configuration_save_lock: Arc::new(tokio::sync::Mutex::new(())),
@@ -184,5 +189,11 @@ pub async fn start_privaxy() -> PrivaxyServer {
         statistics: statistics_clone,
         local_exclusion_store: local_exclusion_store_clone,
         requests_broadcast_sender: broadcast_tx_clone,
+    };
+
+    tokio::spawn(web_api::start_web_api(server_struct.clone()));
+
+    PrivaxyServers {
+        proxy: server_struct,
     }
 }
