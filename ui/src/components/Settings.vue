@@ -85,8 +85,7 @@ onMounted(fetchConfig);
       <div class="space-y-3">
         <div v-for="list in filterLists" :key="list.file_name" class="flex items-center justify-between p-3 bg-gray-50 border border-gray-200 rounded">
           <div>
-            <div class="font-medium text-gray-800">{{ list.name }}</div>
-            <div class="text-sm text-gray-500">{{ list.file_name }}</div>
+            <div class="font-medium text-gray-800">{{ list.title }}</div>
           </div>
           <label class="flex items-center cursor-pointer">
             <div class="relative">
