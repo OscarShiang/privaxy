@@ -32,7 +32,7 @@ Privaxy is also way more capable than DNS-based blockers as it is able to operat
 ## Features
 
 - Suppport for [Adblock Plus filters](https://adblockplus.org/filter-cheatsheet), such as [easylist](https://easylist.to/).
-- Web graphical user interface with a statistics display as well as a live request explorer.
+- Vue.js-based web graphical user interface with a live statistics display and real-time request explorer powered by Server-Sent Events (SSE).
 - Support for uBlock origin's `js` syntax.
 - Support for uBlock origin's `redirect` syntax.
 - Support for uBlock origin's scriptlets.
@@ -45,18 +45,51 @@ Privaxy is also way more capable than DNS-based blockers as it is able to operat
   - Around 50MB of memory with approximately 320 000 filters enabled.
   - Able to filter thousands of requests per second on a small machine.
 
-## Installation
+## Installation and Usage
 
-### Using a pre-built binary
+Privaxy consists of two main components:
+1. **The Core Proxy Server:** Intercepts traffic and applies filtering rules (Listens on port `8100` by default).
+2. **The Web UI:** A modern Vue.js application to view statistics and manage configuration (Listens on port `8000` by default).
 
-Pre-built binaries for major operating systems and platforms are provided at [github releases](https://github.com/Barre/privaxy/releases).
+### Running via Docker (Recommended)
+
+Privaxy is containerized for easy deployment.
+
+1. Build the Docker image:
+   ```sh
+   docker build -t privaxy .
+   ```
+2. Run the container:
+   ```sh
+   docker run -p 8000:8000 -p 8100:8100 privaxy
+   ```
+3. Access the Web UI in your browser at: `http://localhost:8000`
+4. Configure your system or browser to use `http://localhost:8100` as the HTTP/HTTPS proxy.
+
+### Building from Source
+
+If you prefer to run Privaxy natively without Docker:
+
+1. **Build the Vue.js Frontend:**
+   ```sh
+   cd ui
+   npm install
+   npm run build
+   ```
+   This compiles the UI assets into `ui/dist`.
+
+2. **Build and run the Rust Backend:**
+   ```sh
+   cd ../privaxy
+   cargo run --release
+   ```
+   *Note: The Rust backend embeds the built UI from `ui/dist` inside the binary during compilation using the `include_dir` macro.*
 
 ### Local system configuration
 
-1. Go to the GUI, click on "Save CA certificate".
-2. Install the downloaded certificate locally.
+1. Install the downloaded CA certificate locally to allow Privaxy to MITM HTTPS traffic.
     - Macos: <https://support.apple.com/guide/keychain-access/add-certificates-to-a-keychain-kyca2431/mac>
     - Linux: `cp privaxy_ca_cert.pem /usr/local/share/ca-certificates/`
-3. Configure your local system to pass http traffic through privaxy which listens on localhost:8100.
+2. Configure your local system to pass HTTP/HTTPS traffic through privaxy which listens on localhost:8100.
    - Macos: <https://support.apple.com/guide/mac-help/change-proxy-settings-network-preferences-mac-mchlp2591/mac>
    - Ubuntu (gnome): <https://phoenixnap.com/kb/ubuntu-proxy-settings>
